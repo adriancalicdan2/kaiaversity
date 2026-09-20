@@ -28,24 +28,47 @@ export default async function DashboardPage() {
 
   // Fetch live user, recent posts, liked posts, and sync daily quests in parallel
   const [currentUser, recentPosts, likedPosts, todayQuestStatus, featuredRelease] = await Promise.all([
-    db.query.users.findFirst({
-      where: eq(users.id, session.user.id),
+    db.query.users
+      .findFirst({
+        where: eq(users.id, session.user.id),
+      })
+      .catch((err) => {
+        console.error("[Dashboard] Error loading user:", err);
+        return null;
+      }),
+    db.query.posts
+      .findMany({
+        where: eq(posts.published, true),
+        orderBy: [desc(posts.createdAt)],
+        limit: 10,
+      })
+      .catch((err) => {
+        console.error("[Dashboard] Error loading posts:", err);
+        return [];
+      }),
+    db.query.postLikes
+      .findMany({
+        where: eq(postLikes.userId, session.user.id),
+      })
+      .catch((err) => {
+        console.error("[Dashboard] Error loading post likes:", err);
+        return [];
+      }),
+    checkAndSyncDailyQuests().catch((err) => {
+      console.error("[Dashboard] Error syncing daily quests:", err);
+      return [];
     }),
-    db.query.posts.findMany({
-      where: eq(posts.published, true),
-      orderBy: [desc(posts.createdAt)],
-      limit: 10,
-    }),
-    db.query.postLikes.findMany({
-      where: eq(postLikes.userId, session.user.id),
-    }),
-    checkAndSyncDailyQuests(),
-    db.query.featuredReleases.findFirst({ where: eq(featuredReleases.id, "latest-kaia-release") }),
+    db.query.featuredReleases
+      .findFirst({ where: eq(featuredReleases.id, "latest-kaia-release") })
+      .catch((err) => {
+        console.error("[Dashboard] Error loading featured release:", err);
+        return null;
+      }),
   ]);
  
-  const likedPostIds = new Set(likedPosts.map((l) => l.postId));
-  const completedQuestIds = todayQuestStatus
-    .filter((q) => q.completed)
+  const likedPostIds = new Set((likedPosts ?? []).map((l) => l.postId));
+  const completedQuestIds = (todayQuestStatus ?? [])
+    .filter((q) => q?.completed)
     .map((q) => q.questId);
 
   return (

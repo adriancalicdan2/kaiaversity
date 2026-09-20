@@ -7,6 +7,8 @@ import type { NextRequest } from "next/server";
 // It ONLY reads the JWT token — NO database calls here.
 // Providers must match the main auth config in src/lib/auth.ts.
 const { auth } = NextAuth({
+  trustHost: true,
+  secret: process.env.AUTH_SECRET ?? process.env.NEXTAUTH_SECRET,
   providers: [Credentials({})],
   session: { strategy: "jwt" },
   callbacks: {

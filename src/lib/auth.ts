@@ -6,6 +6,8 @@ import { eq, or } from "drizzle-orm";
 import { verifyPassword } from "@/lib/auth-crypto";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
+  trustHost: true,
+  secret: process.env.AUTH_SECRET ?? process.env.NEXTAUTH_SECRET,
   providers: [
     Credentials({
       name: "Firebase Auth",
