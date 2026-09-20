@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { signIn } from "next-auth/react";
+import { getSession, signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { signUp } from "@/lib/actions/auth";
 import { AlertTriangle, CheckCircle2 } from "lucide-react";
@@ -73,6 +73,12 @@ export default function AuthForm() {
       if (res?.error) {
         setError("Invalid username/email or password.");
       } else {
+        // Firestore rules use Firebase Auth, while the app session uses Auth.js.
+        // Mirror the successful email/password login into the Firebase client.
+        const session = await getSession();
+        if (!session?.user?.email) throw new Error("Could not resolve the signed-in email.");
+        const { signInWithEmailAndPassword } = await import("firebase/auth");
+        await signInWithEmailAndPassword(getFirebaseAuth(), session.user.email, password);
         setSuccess("Success! Redirecting...");
         router.push("/dashboard");
         router.refresh();
@@ -123,6 +129,10 @@ export default function AuthForm() {
           setActiveTab("signin");
           setUsername(signUpUsername);
         } else {
+          const session = await getSession();
+          if (!session?.user?.email) throw new Error("Could not resolve the signed-in email.");
+          const { signInWithEmailAndPassword } = await import("firebase/auth");
+          await signInWithEmailAndPassword(getFirebaseAuth(), session.user.email, signUpPassword);
           router.push("/dashboard");
           router.refresh();
         }

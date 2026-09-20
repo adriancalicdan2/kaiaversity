@@ -19,7 +19,8 @@ import {
   Flame,
   Music,
   Star,
-  Shield
+  Shield,
+  Gamepad2
 } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { getProfMemberId } from "@/lib/constants/profMap";
@@ -32,6 +33,7 @@ const NAV_ITEMS = [
   { href: "/campus/achievements",     icon: Award, label: "Achievements" },
   { href: "/campus/events",           icon: Calendar, label: "Events" },
   { href: "/community",               icon: MessageSquare, label: "Community" },
+  { href: "/campus/undercover",       icon: Gamepad2, label: "Undercover" },
   { href: "/profile",                 icon: User, label: "My Profile" },
 ];
 

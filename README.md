@@ -72,6 +72,16 @@ NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID=
 
 On Netlify, add the same Firebase variables under Site configuration -> Environment variables. Missing or invalid `NEXT_PUBLIC_FIREBASE_API_KEY` values can cause Firebase auth/chat to fail at runtime.
 
+### 2a. Firestore rules
+
+The real-time chat and Undercover game require Firebase Authentication and the rules in [`firestore.rules`](firestore.rules) to be deployed to the configured Firebase project:
+
+```bash
+npx firebase-tools deploy --only firestore:rules --project YOUR_FIREBASE_PROJECT_ID
+```
+
+Replace `YOUR_FIREBASE_PROJECT_ID` with the value of `NEXT_PUBLIC_FIREBASE_PROJECT_ID`. This command requires an authenticated Firebase CLI session.
+
 ### 3. Install Dependencies
 ```bash
 npm install

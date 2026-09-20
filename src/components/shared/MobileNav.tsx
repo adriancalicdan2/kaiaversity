@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
-import { Home, School, GraduationCap, MessageSquare, User, LogOut } from "lucide-react";
+import { Home, School, GraduationCap, Gamepad2, User, LogOut } from "lucide-react";
  
 const NAV_ITEMS = [
   { href: "/dashboard",           icon: Home, label: "Home" },
   { href: "/campus",              icon: School, label: "Campus" },
   { href: "/professors",          icon: GraduationCap, label: "Profs" },
-  { href: "/community",           icon: MessageSquare, label: "Comm" },
+  { href: "/campus/undercover",   icon: Gamepad2, label: "Game" },
   { href: "/profile",             icon: User, label: "Profile" },
 ];
  
@@ -102,4 +102,3 @@ export function MobileNav() {
     </div>
   );
 }
-
