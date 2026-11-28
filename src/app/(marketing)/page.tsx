@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { auth } from "@/lib/auth";
+import { LEVELS } from "@/lib/constants/levels";
 import { KAIA_MEMBERS } from "@/lib/constants/members";
 
 export const metadata: Metadata = {
@@ -12,14 +15,14 @@ const STATS = [
   { value: "5", label: "Professors" },
   { value: "7", label: "Daily Quests" },
   { value: "15", label: "Achievements" },
-  { value: "6", label: "Levels" },
+  { value: LEVELS.length, label: "Levels" },
 ];
 
 const HOW_IT_WORKS = [
   {
     step: "01",
     title: "Enroll",
-    desc: "Sign in with Google or Demo Login and become an official ZAIA student.",
+    desc: "Sign up with your email or sign in with Google to become a ZAIA student.",
     icon: "🎓",
   },
   {
@@ -37,12 +40,15 @@ const HOW_IT_WORKS = [
   {
     step: "04",
     title: "Level Up",
-    desc: "Rise from Freshman to Professor's Assistant and unlock achievements.",
+    desc: `Rise from ${LEVELS[0].title} to ${LEVELS[LEVELS.length - 1].title} and unlock achievements.`,
     icon: "🏆",
   },
 ];
 
-export default function LandingPage() {
+export default async function LandingPage() {
+  const session = await auth();
+  if (session?.user) redirect("/dashboard");
+
   return (
     <main className="min-h-screen bg-[#0A0A0F] text-white overflow-hidden">
       {/* ── Background effects ────────────────────────────────── */}

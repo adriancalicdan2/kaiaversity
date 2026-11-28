@@ -34,14 +34,6 @@ export async function signUp(formData: FormData): Promise<SignUpResult> {
     return { success: false, error: "Email is already registered." };
   }
 
-  // Determine role
-  const usernameLower = username.toLowerCase();
-  const reservedRole: Record<string, "ZAIA" | "PROFESSOR" | "ADMIN"> = {
-    admin: "ADMIN",
-    professor: "PROFESSOR",
-  };
-  const role = reservedRole[usernameLower] ?? "ZAIA";
-
   const apiKey = process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
   if (!apiKey) {
     return { success: false, error: "Authentication configuration is incomplete. Missing API Key." };
@@ -82,7 +74,7 @@ export async function signUp(formData: FormData): Promise<SignUpResult> {
       name,
       username,
       email,
-      role,
+      role: "ZAIA",
       passwordHash: null, // Password managed by Firebase Auth
     });
 

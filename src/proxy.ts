@@ -27,8 +27,16 @@ export const proxy = auth((req: NextRequest & { auth: { user?: { role?: string }
   const role = req.auth?.user?.role;
 
   // Redirect ADMIN away from the student dashboard to the admin panel
-  if (role === "ADMIN" && pathname === "/dashboard") {
+  // Allow bypass when ?view=student is present (used by "View as Student" link)
+  if (role === "ADMIN" && pathname === "/dashboard" && !req.nextUrl.searchParams.has("view")) {
     return NextResponse.redirect(new URL("/admin/dashboard", req.url));
+  }
+
+  // Auto-redirect 127.0.0.1 to localhost (YouTube blocks embeds on raw IP origins)
+  if (req.nextUrl.hostname === "127.0.0.1") {
+    const localhostUrl = new URL(req.url);
+    localhostUrl.hostname = "localhost";
+    return NextResponse.redirect(localhostUrl);
   }
 
   // Protect /admin routes — only ADMIN and PROFESSOR

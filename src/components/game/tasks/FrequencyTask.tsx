@@ -31,22 +31,25 @@ export default function FrequencyTask({ onComplete, onClose }: FrequencyTaskProp
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-in fade-in duration-200">
-      <div className="relative w-full max-w-md rounded-2xl border border-white/10 bg-[#0c0c14]/95 p-6 shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-[#0c1433]/85 via-[#080d21]/90 to-[#140b29]/85 backdrop-blur-md p-4 animate-in fade-in duration-200">
+      <div className="relative w-full max-w-md rounded-2xl border-2 border-cyan-500/35 bg-gradient-to-b from-[#14234b]/95 via-[#0d1633]/95 to-[#090e24]/98 p-6 shadow-[0_0_50px_rgba(6,182,212,0.25)]">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-white/10 pb-4 mb-5">
+        <div className="flex items-center justify-between border-b border-cyan-500/20 pb-4 mb-5">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-lg bg-cyan-500/10 border border-cyan-500/20 text-cyan-400">
+            <div className="p-2.5 rounded-xl bg-gradient-to-br from-cyan-500/20 to-blue-600/20 border border-cyan-400/40 text-cyan-300 shadow-[0_0_15px_rgba(6,182,212,0.3)]">
               <Radio className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-semibold text-white text-base">Stage Audio Console</h3>
-              <p className="text-xs text-slate-400">Tune the frequency oscillator</p>
+              <h3 className="font-bold text-white text-base tracking-wide flex items-center gap-2">
+                Stage Audio Console
+                <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">Calibrate</span>
+              </h3>
+              <p className="text-xs text-cyan-200/70">Tune the frequency oscillator</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="text-slate-400 hover:text-white text-sm px-2 py-1 rounded-md hover:bg-white/5 transition"
+            className="text-slate-400 hover:text-white text-sm px-2.5 py-1 rounded-lg hover:bg-white/10 transition border border-transparent hover:border-white/10"
           >
             ✕
           </button>

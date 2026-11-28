@@ -242,23 +242,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             return null;
           }
 
-          // Role self-healing check
-          const usernameLower = user.username?.toLowerCase() || "";
-          const reservedRole: Record<string, "ZAIA" | "PROFESSOR" | "ADMIN"> = {
-            admin: "ADMIN",
-            professor: "PROFESSOR",
-          };
-          const correctRole = reservedRole[usernameLower] ?? "ZAIA";
-
-          if (reservedRole[usernameLower] && user.role !== correctRole) {
-            console.log("[NextAuth] Correcting reserved username role to:", correctRole);
-            await db
-              .update(users)
-              .set({ role: correctRole })
-              .where(eq(users.id, user.id));
-            user = { ...user, role: correctRole };
-          }
-
           // Update lastActive
           await db.update(users)
             .set({ lastActive: new Date() })

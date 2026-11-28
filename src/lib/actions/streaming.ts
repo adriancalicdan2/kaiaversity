@@ -9,7 +9,8 @@ import { addPoints } from "./points";
 
 const FEATURED_RELEASE_ID = "latest-kaia-release";
 const YOUTUBE_VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
-const SPOTIFY_TRACK_ID = /^[A-Za-z0-9]{22}$/;
+const SPOTIFY_RESOURCE_ID = /^[A-Za-z0-9]{22}$/;
+const SPOTIFY_EMBED_TYPES = new Set(["track", "album", "playlist", "episode", "show"]);
 
 type StreamingMilestone = "ONE_MINUTE" | "COMPLETED";
 
@@ -35,13 +36,18 @@ function getYouTubeVideoId(value: string): string | null {
   }
 }
 
-function getSpotifyTrackId(value: string): string | null {
+function getSpotifyResource(value: string): string | null {
   if (!value.trim()) return null;
   try {
     const url = new URL(value.trim());
     if (url.hostname.toLowerCase().replace(/^www\./, "") !== "open.spotify.com") return null;
-    const [, type, trackId] = url.pathname.split("/");
-    return type === "track" && trackId && SPOTIFY_TRACK_ID.test(trackId) ? trackId : null;
+    const segments = url.pathname.split("/").filter(Boolean);
+    const offset = segments[0]?.startsWith("intl-") ? 1 : 0;
+    const type = segments[offset];
+    const resourceId = segments[offset + 1];
+    return type && SPOTIFY_EMBED_TYPES.has(type) && resourceId && SPOTIFY_RESOURCE_ID.test(resourceId)
+      ? `${type}/${resourceId}`
+      : null;
   } catch {
     return null;
   }
@@ -59,10 +65,10 @@ export async function updateFeaturedRelease(formData: FormData) {
   const title = String(formData.get("title") ?? "").trim();
   const videoId = getYouTubeVideoId(String(formData.get("youtubeUrl") ?? ""));
   const spotifyInput = String(formData.get("spotifyUrl") ?? "");
-  const spotifyTrackId = getSpotifyTrackId(spotifyInput);
+  const spotifyTrackId = getSpotifyResource(spotifyInput);
   if (!title) throw new Error("Release title is required.");
   if (!videoId) throw new Error("Enter a valid YouTube watch, short, embed, live, or youtu.be URL.");
-  if (spotifyInput.trim() && !spotifyTrackId) throw new Error("Enter a valid Spotify track URL.");
+  if (spotifyInput.trim() && !spotifyTrackId) throw new Error("Enter a valid Spotify track or album URL.");
 
   await db
     .insert(featuredReleases)

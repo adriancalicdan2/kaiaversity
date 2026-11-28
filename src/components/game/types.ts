@@ -36,6 +36,10 @@ export interface PlayerData {
   emergencyMeetingsLeft: number;
   avatar?: string;
   joinedAt?: number;
+  x?: number;
+  z?: number;
+  rotationY?: number;
+  currentRoom?: string;
 }
 
 export interface RoomData {
@@ -45,6 +49,8 @@ export interface RoomData {
   meetingCallerId?: string | null;
   meetingCallerName?: string | null;
   meetingEndTime?: number; // Unix timestamp in ms
+  reportedBodyId?: string | null;
+  reportedBodyName?: string | null;
   votes?: Record<string, string>; // voterId -> targetPlayerId | "SKIP"
   ejectedPlayerId?: string | null;
   ejectedPlayerName?: string | null;

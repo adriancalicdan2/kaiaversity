@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { UserX, ShieldAlert, Users } from "lucide-react";
 import { motion } from "framer-motion";
 import { Role } from "./types";
@@ -21,33 +21,32 @@ export default function EjectionScreen({
 }: EjectionScreenProps) {
   const [countdown, setCountdown] = useState(6);
 
+  const dismiss = useEffectEvent(onDismiss);
   useEffect(() => {
     sfx.playEjection();
-    const timer = setInterval(() => {
-      setCountdown((prev) => {
-        if (prev <= 1) {
-          clearInterval(timer);
-          onDismiss();
-          return 0;
-        }
-        return prev - 1;
-      });
+    const deadline = Date.now() + 6_000;
+    const timer = window.setInterval(() => {
+      const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+      setCountdown(remaining);
+      if (remaining === 0) {
+        window.clearInterval(timer);
+        dismiss();
+      }
     }, 1000);
-
-    return () => clearInterval(timer);
-  }, [onDismiss]);
+    return () => window.clearInterval(timer);
+  }, []);
 
   const wasEjected = Boolean(ejectedPlayerName);
   const wasMafia = ejectedPlayerRole === "MAFIA";
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 backdrop-blur-2xl p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-b from-[#080c1f]/98 via-[#0b0f24]/98 to-[#0e0820]/98 backdrop-blur-2xl p-4">
       <motion.div
         initial={{ opacity: 0, scale: 0.8 }}
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.9 }}
         transition={{ type: "spring", stiffness: 240, damping: 22 }}
-        className="relative w-full max-w-lg rounded-3xl border border-white/10 bg-[#08080f]/90 p-8 text-center shadow-2xl overflow-hidden"
+        className="relative w-full max-w-lg rounded-3xl border-2 border-purple-500/40 bg-gradient-to-b from-[#1a1340]/95 via-[#12102e]/95 to-[#0a081c]/95 p-8 text-center shadow-[0_0_60px_rgba(168,85,247,0.25)] overflow-hidden"
       >
         {/* Glow ambient */}
         <motion.div
@@ -69,7 +68,7 @@ export default function EjectionScreen({
           initial={{ scale: 0, rotate: -30 }}
           animate={{ scale: 1, rotate: 0 }}
           transition={{ delay: 0.15, type: "spring", stiffness: 280, damping: 18 }}
-          className="relative mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-2xl border border-white/10 bg-black/60 shadow-inner"
+          className="relative mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-2xl border border-purple-400/50 bg-gradient-to-br from-purple-500/20 to-pink-500/20 shadow-[0_0_25px_rgba(168,85,247,0.3)]"
         >
           {wasEjected ? (
             <UserX className={`h-10 w-10 ${wasMafia ? "text-emerald-400" : "text-rose-400"}`} />
@@ -123,7 +122,7 @@ export default function EjectionScreen({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.6 }}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-xs font-mono text-slate-300 mb-8"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-purple-500/15 to-pink-500/15 border border-purple-400/30 text-xs font-mono text-slate-200 mb-8 shadow-[0_0_15px_rgba(168,85,247,0.15)]"
         >
           <ShieldAlert className="w-4 h-4 text-pink-400" />
           <span>
@@ -138,7 +137,7 @@ export default function EjectionScreen({
           whileHover={{ scale: 1.02 }}
           whileTap={{ scale: 0.98 }}
           onClick={onDismiss}
-          className="w-full py-3 px-6 rounded-xl font-bold text-sm tracking-wide uppercase bg-slate-800 hover:bg-slate-700 text-white transition font-mono shadow-lg"
+          className="w-full py-3 px-6 rounded-xl font-bold text-sm tracking-wide uppercase bg-gradient-to-r from-purple-600 via-indigo-600 to-cyan-600 hover:brightness-110 text-white transition font-mono shadow-[0_0_25px_rgba(99,102,241,0.3)]"
         >
           Resuming Campus Mission ({countdown}s)
         </motion.button>

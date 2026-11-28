@@ -5,6 +5,7 @@ import { Siren, Mic, MicOff, Check, AlertCircle } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { PlayerData, RoomData } from "./types";
 import { sfx } from "./audio-fx";
+import { useCountdown } from "./useCountdown";
 
 interface VotingPhaseProps {
   room: RoomData;
@@ -14,7 +15,6 @@ interface VotingPhaseProps {
   micEnabled: boolean;
   isSpeaking: boolean;
   onToggleMic: () => void;
-  onTimerExpired?: () => void;
 }
 
 export default function VotingPhase({
@@ -25,9 +25,11 @@ export default function VotingPhase({
   micEnabled,
   isSpeaking,
   onToggleMic,
-  onTimerExpired,
 }: VotingPhaseProps) {
-  const [timeLeft, setTimeLeft] = useState(60);
+  const remaining = useCountdown(room.meetingEndTime);
+  const timeLeft = room.meetingEndTime ? remaining : 60;
+  const [submitting, setSubmitting] = useState(false);
+  const [voteError, setVoteError] = useState(false);
   const votingTarget = room.votes?.[userId] ?? null;
   const hasVoted = Boolean(votingTarget);
 
@@ -35,27 +37,22 @@ export default function VotingPhase({
   const isAlive = currentUser?.isAlive ?? false;
   const callerName = room.meetingCallerName || "Campus Guard";
 
-  // Meeting timer
   useEffect(() => {
     sfx.playAlarm();
-    if (!room.meetingEndTime) return;
-
-    const interval = setInterval(() => {
-      const remaining = Math.max(0, Math.ceil((room.meetingEndTime! - Date.now()) / 1000));
-      setTimeLeft(remaining);
-      if (remaining <= 0) {
-        clearInterval(interval);
-        onTimerExpired?.();
-      }
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, [room.meetingEndTime, onTimerExpired]);
+  }, [room.meetingEndTime]);
 
   const handleVote = async (targetId: string) => {
-    if (!isAlive || hasVoted) return;
-    sfx.playVoteCast();
-    await onCastVote(targetId);
+    if (!isAlive || hasVoted || submitting || timeLeft === 0) return;
+    setSubmitting(true);
+    setVoteError(false);
+    try {
+      await onCastVote(targetId);
+      sfx.playVoteCast();
+    } catch {
+      setVoteError(true);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   // Count total votes cast
@@ -83,20 +80,33 @@ export default function VotingPhase({
       className="w-full max-w-4xl mx-auto p-4 md:p-6"
     >
       {/* Header Alert */}
-      <div className="relative rounded-2xl border border-rose-500/30 bg-rose-950/30 p-5 md:p-6 backdrop-blur-xl mb-6 shadow-[0_0_40px_rgba(244,63,94,0.15)] flex flex-col md:flex-row items-center justify-between gap-4">
+      <div className="relative rounded-3xl border-2 border-rose-500/50 bg-gradient-to-r from-rose-950/80 via-[#260e2b]/85 to-rose-950/80 p-5 md:p-6 backdrop-blur-xl mb-6 shadow-[0_0_50px_rgba(244,63,94,0.28)] flex flex-col md:flex-row items-center justify-between gap-4">
         <div className="flex items-center gap-4 text-center md:text-left">
-          <div className="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-rose-500/20 border border-rose-500/40 text-rose-400 animate-pulse">
-            <Siren className="h-7 w-7" />
+          <div className="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-rose-500/30 to-pink-600/30 border border-rose-400/50 text-rose-300 animate-pulse shadow-[0_0_20px_rgba(244,63,94,0.4)]">
+            <Siren className="h-7 w-7 text-rose-300" />
           </div>
           <div>
-            <span className="text-[11px] font-mono tracking-widest text-rose-400 font-bold uppercase">
-              EMERGENCY ASSEMBLY // COUNCIL DELIBERATION
+            <span className="text-[11px] font-mono tracking-widest text-rose-300 font-bold uppercase drop-shadow-[0_0_8px_rgba(244,63,94,0.5)]">
+              {room.reportedBodyName
+                ? "BODY DISCOVERED // EMERGENCY ASSEMBLY"
+                : "EMERGENCY ASSEMBLY // COUNCIL DELIBERATION"}
             </span>
             <h2 className="text-xl md:text-2xl font-black text-white tracking-wide">
-              Called by <span className="text-rose-300">{callerName}</span>
+              {room.reportedBodyName ? (
+                <>
+                  <span className="text-rose-300">{callerName}</span>{" "}
+                  reported <span className="text-rose-300">{room.reportedBodyName}</span>&apos;s body
+                </>
+              ) : (
+                <>
+                  Called by <span className="text-rose-300">{callerName}</span>
+                </>
+              )}
             </h2>
             <p className="text-xs text-slate-300">
-              Discuss who the Infiltrator is. Cast your vote before the timer expires!
+              {room.reportedBodyName
+                ? "A body has been discovered! Discuss who the Infiltrator is and cast your vote."
+                : "Discuss who the Infiltrator is. Cast your vote before the timer expires!"}
             </p>
           </div>
         </div>
@@ -104,7 +114,7 @@ export default function VotingPhase({
         {/* Timer & Mic Controls */}
         <div className="flex items-center gap-4">
           {/* Animated SVG Circular Timer */}
-          <div className="flex items-center gap-2.5 px-3 py-1.5 rounded-2xl bg-black/60 border border-white/10 shadow-inner">
+          <div className="flex items-center gap-2.5 px-3.5 py-1.5 rounded-2xl bg-[#0c1833]/90 border border-cyan-500/40 shadow-[0_0_20px_rgba(6,182,212,0.25)]">
             <div className="relative w-12 h-12 flex items-center justify-center">
               <svg className="w-12 h-12 -rotate-90 transform" viewBox="0 0 52 52">
                 <circle
@@ -137,7 +147,7 @@ export default function VotingPhase({
               </span>
             </div>
             <div className="text-left font-mono">
-              <div className="text-[9px] uppercase tracking-wider text-slate-400">Timer</div>
+              <div className="text-[9px] uppercase tracking-wider text-cyan-300">Timer</div>
               <div className="text-[11px] font-bold text-slate-200">
                 {timeLeft <= 10 ? "CRITICAL" : "REMAINING"}
               </div>
@@ -148,19 +158,19 @@ export default function VotingPhase({
             onClick={onToggleMic}
             className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold border transition ${
               micEnabled
-                ? "bg-emerald-500/20 border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/30 shadow-[0_0_15px_rgba(16,185,129,0.2)]"
-                : "bg-slate-800 border-white/10 text-slate-400 hover:text-white"
+                ? "bg-emerald-500/20 border-emerald-400/60 text-emerald-300 hover:bg-emerald-500/30 shadow-[0_0_20px_rgba(16,185,129,0.3)]"
+                : "bg-[#101730] border-cyan-500/30 text-slate-300 hover:text-white"
             }`}
           >
-            {micEnabled ? <Mic className="w-4 h-4" /> : <MicOff className="w-4 h-4" />}
+            {micEnabled ? <Mic className="w-4 h-4 text-emerald-300 animate-pulse" /> : <MicOff className="w-4 h-4" />}
             {micEnabled ? "Mic On" : "Muted"}
           </button>
         </div>
       </div>
 
       {/* Voting Progress */}
-      <div className="flex items-center justify-between text-xs text-slate-400 font-mono px-1 mb-3">
-        <span>VOTES RECORDED: <strong className="text-white">{votesCastCount} / {alivePlayersCount}</strong></span>
+      <div className="flex items-center justify-between text-xs text-slate-300 font-mono px-1 mb-3">
+        <span>VOTES RECORDED: <strong className="text-cyan-300 font-bold">{votesCastCount} / {alivePlayersCount}</strong></span>
         {!isAlive && (
           <span className="text-rose-400 flex items-center gap-1 font-semibold">
             <AlertCircle className="w-3.5 h-3.5" /> GHOST MODE (CANNOT VOTE)
@@ -180,12 +190,12 @@ export default function VotingPhase({
             <motion.div
               key={player.id}
               layout
-              className={`relative rounded-xl border p-4 transition-all flex items-center justify-between ${
+              className={`relative rounded-2xl border p-4 transition-all flex items-center justify-between ${
                 !player.isAlive
-                  ? "border-slate-800/60 bg-slate-900/20 opacity-50"
+                  ? "border-slate-800/40 bg-[#070b17]/60 opacity-40"
                   : isTarget
-                  ? "border-rose-500 bg-rose-950/30 shadow-[0_0_20px_rgba(244,63,94,0.2)]"
-                  : "border-white/10 bg-black/40 hover:border-white/20"
+                  ? "border-2 border-rose-500 bg-gradient-to-br from-rose-950/60 to-purple-950/50 shadow-[0_0_30px_rgba(244,63,94,0.35)]"
+                  : "border-cyan-500/25 bg-gradient-to-br from-[#121c3d]/85 via-[#0e1633]/85 to-[#080d24]/90 hover:border-cyan-400/50 shadow-[0_0_15px_rgba(6,182,212,0.08)]"
               }`}
             >
               <div className="flex items-center gap-3">
@@ -193,8 +203,8 @@ export default function VotingPhase({
                 <div
                   className={`relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl font-bold text-sm text-white transition-all ${
                     playerSpeaking
-                      ? "ring-2 ring-emerald-400 shadow-[0_0_12px_#34d399] bg-emerald-950"
-                      : "bg-gradient-to-tr from-purple-900 to-pink-900 border border-white/10"
+                      ? "ring-2 ring-emerald-400 shadow-[0_0_15px_#34d399] bg-emerald-950"
+                      : "bg-gradient-to-tr from-purple-600 via-pink-600 to-indigo-600 border border-white/20 shadow-md"
                   }`}
                 >
                   {player.name.slice(0, 2).toUpperCase()}
@@ -242,6 +252,7 @@ export default function VotingPhase({
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   onClick={() => handleVote(player.id)}
+                  disabled={submitting || timeLeft === 0}
                   className="px-3 py-1.5 rounded-lg text-xs font-bold border border-rose-500/40 bg-rose-500/10 text-rose-300 hover:bg-rose-500 hover:text-white transition shadow-sm"
                 >
                   Vote
@@ -269,6 +280,7 @@ export default function VotingPhase({
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
             onClick={() => handleVote("SKIP")}
+            disabled={submitting || timeLeft === 0}
             className="px-6 py-2.5 rounded-xl border border-white/10 bg-slate-900/60 hover:bg-slate-800 text-slate-300 hover:text-white font-mono text-xs font-semibold tracking-wider uppercase transition"
           >
             Skip Vote
@@ -276,6 +288,7 @@ export default function VotingPhase({
         </div>
       )}
 
+      {voteError && <p role="alert" className="text-center text-sm text-rose-300">Your vote could not be saved. Please try again.</p>}
       {hasVoted && (
         <motion.p
           initial={{ opacity: 0 }}

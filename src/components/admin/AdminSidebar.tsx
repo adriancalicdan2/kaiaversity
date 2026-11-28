@@ -221,7 +221,7 @@ export function AdminSidebar({ userName, userRole, userPoints }: Props) {
         }}
       >
         <Link
-          href="/dashboard"
+          href="/dashboard?view=student"
           style={{
             display: "flex",
             alignItems: "center",

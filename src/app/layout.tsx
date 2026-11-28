@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   },
   description:
     "The official fan university of KAIA. Enroll, earn points, complete daily quests, and get closer to your favorite professors — Angela, Charice, Alexa, Sophia, and Charlotte.",
-  keywords: ["KAIA", "KAIAVERSITY", "ZAIA", "K-pop Philippines", "fan platform"],
+  keywords: ["KAIA", "KAIAVERSITY", "ZAIA", "Filipino P-pop", "fan platform"],
   openGraph: {
     title: "KAIAVERSITY",
     description: "The official fan university of KAIA girl group",

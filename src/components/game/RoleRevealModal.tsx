@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { ShieldCheck, Skull } from "lucide-react";
 import { motion } from "framer-motion";
 import { Role } from "./types";
@@ -15,33 +15,32 @@ export default function RoleRevealModal({ role, onDismiss }: RoleRevealModalProp
   const [countdown, setCountdown] = useState(5);
   const isMafia = role === "MAFIA";
 
+  const dismiss = useEffectEvent(onDismiss);
   useEffect(() => {
     sfx.playRoleReveal(isMafia);
-    const interval = setInterval(() => {
-      setCountdown((prev) => {
-        if (prev <= 1) {
-          clearInterval(interval);
-          onDismiss();
-          return 0;
-        }
-        return prev - 1;
-      });
+    const deadline = Date.now() + 5_000;
+    const timer = window.setInterval(() => {
+      const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+      setCountdown(remaining);
+      if (remaining === 0) {
+        window.clearInterval(timer);
+        dismiss();
+      }
     }, 1000);
-
-    return () => clearInterval(interval);
-  }, [isMafia, onDismiss]);
+    return () => window.clearInterval(timer);
+  }, [isMafia]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 backdrop-blur-2xl p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-b from-[#080c1f]/98 via-[#0b0f24]/98 to-[#0e0820]/98 backdrop-blur-2xl p-4">
       <motion.div
         initial={{ opacity: 0, scale: 0.85, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.9, y: -20 }}
         transition={{ type: "spring", stiffness: 260, damping: 20 }}
-        className={`relative w-full max-w-lg rounded-3xl border p-8 text-center shadow-2xl overflow-hidden transition-all ${
+        className={`relative w-full max-w-lg rounded-3xl border-2 p-8 text-center shadow-2xl overflow-hidden transition-all ${
           isMafia
-            ? "border-rose-500/40 bg-gradient-to-b from-rose-950/60 via-[#12080f] to-black shadow-[0_0_80px_rgba(244,63,94,0.35)]"
-            : "border-cyan-500/40 bg-gradient-to-b from-cyan-950/60 via-[#080d16] to-black shadow-[0_0_80px_rgba(6,182,212,0.35)]"
+            ? "border-rose-500/50 bg-gradient-to-b from-[#2d0d1e]/95 via-[#1a0a15]/95 to-[#0e0810]/95 shadow-[0_0_80px_rgba(244,63,94,0.35)]"
+            : "border-cyan-500/50 bg-gradient-to-b from-[#0c2240]/95 via-[#091a35]/95 to-[#060e20]/95 shadow-[0_0_80px_rgba(6,182,212,0.35)]"
         }`}
       >
         {/* Glow ambient */}
@@ -61,8 +60,8 @@ export default function RoleRevealModal({ role, onDismiss }: RoleRevealModalProp
           initial={{ scale: 0, rotate: -20 }}
           animate={{ scale: 1, rotate: 0 }}
           transition={{ delay: 0.15, type: "spring", stiffness: 300, damping: 18 }}
-          className={`relative mx-auto mb-6 flex h-24 w-24 items-center justify-center rounded-2xl border bg-black/50 backdrop-blur-md shadow-inner ${
-            isMafia ? "border-rose-500/30" : "border-cyan-500/30"
+          className={`relative mx-auto mb-6 flex h-24 w-24 items-center justify-center rounded-2xl border-2 backdrop-blur-md shadow-inner ${
+            isMafia ? "border-rose-500/50 bg-gradient-to-br from-rose-500/20 to-pink-600/20 shadow-[0_0_30px_rgba(244,63,94,0.3)]" : "border-cyan-500/50 bg-gradient-to-br from-cyan-500/20 to-blue-600/20 shadow-[0_0_30px_rgba(6,182,212,0.3)]"
           }`}
         >
           {isMafia ? (

@@ -12,7 +12,13 @@ export default async function DashboardLayout({
   if (!session?.user) redirect("/admissions");
 
   return (
-    <div style={{ display: "flex", minHeight: "100vh", background: "#0A0A0F" }}>
+    <div
+      style={{
+        display: "flex",
+        minHeight: "100vh",
+        background: "radial-gradient(ellipse at 50% 0%, #171b40 0%, #0d1029 45%, #060714 100%)",
+      }}
+    >
       {/* Sidebar — hidden on mobile, shown on md+ */}
       <div className="hidden md:flex">
         <Sidebar />

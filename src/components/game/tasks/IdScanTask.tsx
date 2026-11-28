@@ -53,22 +53,25 @@ export default function IdScanTask({ userName, onComplete, onClose }: IdScanTask
   }, [isScanning, completed, onComplete]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-in fade-in duration-200">
-      <div className="relative w-full max-w-md rounded-2xl border border-white/10 bg-[#0c0c14]/95 p-6 shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-[#1f0d2c]/85 via-[#0d091e]/90 to-[#080d24]/85 backdrop-blur-md p-4 animate-in fade-in duration-200">
+      <div className="relative w-full max-w-md rounded-2xl border-2 border-pink-500/35 bg-gradient-to-b from-[#28133b]/95 via-[#180e2b]/95 to-[#0e081f]/98 p-6 shadow-[0_0_50px_rgba(236,72,153,0.25)]">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-white/10 pb-4 mb-5">
+        <div className="flex items-center justify-between border-b border-pink-500/20 pb-4 mb-5">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-lg bg-pink-500/10 border border-pink-500/20 text-pink-400">
+            <div className="p-2.5 rounded-xl bg-gradient-to-br from-pink-500/20 to-purple-600/20 border border-pink-400/40 text-pink-300 shadow-[0_0_15px_rgba(236,72,153,0.3)]">
               <CreditCard className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-semibold text-white text-base">Campus Gate Scanner</h3>
-              <p className="text-xs text-slate-400">Tap and hold your Student ID to verify</p>
+              <h3 className="font-bold text-white text-base tracking-wide flex items-center gap-2">
+                Campus Gate Scanner
+                <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded-full bg-pink-500/20 text-pink-300 border border-pink-500/30">Security</span>
+              </h3>
+              <p className="text-xs text-pink-200/70">Tap and hold your Student ID to verify</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="text-slate-400 hover:text-white text-sm px-2 py-1 rounded-md hover:bg-white/5 transition"
+            className="text-slate-400 hover:text-white text-sm px-2.5 py-1 rounded-lg hover:bg-white/10 transition border border-transparent hover:border-white/10"
           >
             ✕
           </button>
